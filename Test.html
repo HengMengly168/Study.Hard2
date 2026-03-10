@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ហ្គេមសួរឆ្លើយ ប្រវត្តិសាស្ត្រកម្ពុជា</title>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Battambang', sans-serif; /* ប្រើប្រាស់ Font ខ្មែរ */
+            background-color: #fdf6e3; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.15);
+            width: 450px;
+            text-align: center;
+            border-top: 5px solid #c0392b; 
+        }
+        h1 {
+            color: #c0392b;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        #question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 60px;
+            line-height: 1.5;
+        }
+        .btn-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .btn {
+            background-color: #f1c40f; 
+            color: #333;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Battambang', sans-serif;
+            transition: 0.2s;
+        }
+        .btn:hover {
+            background-color: #f39c12;
+        }
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .correct {
+            background-color: #2ecc71 !important; 
+            color: white;
+        }
+        .wrong {
+            background-color: #e74c3c !important; 
+            color: white;
+        }
+        #next-btn {
+            margin-top: 20px;
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: 'Battambang', sans-serif;
+            display: none; 
+        }
+        #next-btn:hover {
+            background-color: #2980b9;
+        }
+        #score-area {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>ប្រវត្តិសាស្ត្រកម្ពុជា</h1>
+        <div id="score-area">ពិន្ទុ៖ <span id="score">០</span></div>
+        
+        <div id="question-text">សំណួរនឹងលេចឡើងនៅទីនេះ</div>
+        
+        <div class="btn-grid" id="answer-buttons">
+            </div>
+
+        <button id="next-btn" onclick="nextQuestion()">សំណួរបន្ទាប់ ➔</button>
+    </div>
+
+    <script>
+        // --- ១. ទិន្នន័យ (សំណួរ និងចម្លើយជាភាសាខ្មែរ) ---
+        const questions = [
+            {
+                question: "តើប្រាសាទដ៏ល្បីល្បាញមួយណាដែលត្រូវបានកសាងឡើងដោយព្រះបាទសូរ្យវរ្ម័នទី២ នៅសតវត្សទី១២?",
+                answers: ["ប្រាសាទព្រះវិហារ", "ប្រាសាទតាព្រហ្ម", "ប្រាសាទអង្គរវត្ត", "ប្រាសាទបាយ័ន"],
+                correctAnswer: "ប្រាសាទអង្គរវត្ត"
+            },
+            {
+                question: "តើប្រទេសកម្ពុជាទទួលបានឯករាជ្យពេញលេញពីអាណានិគមបារាំងនៅឆ្នាំណា?",
+                answers: ["១៩៥៣", "១៩៧៥", "១៨៦៣", "១៩៩៣"],
+                correctAnswer: "១៩៥៣"
+            },
+            {
+                question: "តើរាជធានីនៃអាណាចក្រខ្មែរដ៏រុងរឿងនាអតីតកាលមានឈ្មោះអ្វី?",
+                answers: ["ភ្នំពេញ", "អង្គរ", "ឧដុង្គ", "បាត់ដំបង"],
+                correctAnswer: "អង្គរ"
+            },
+            {
+                question: "តើព្រះមហាក្សត្រខ្មែរអង្គណាដែលត្រូវបានប្រជារាស្ត្រថ្វាយព្រះនាមថា 'ព្រះមហាវីរក្សត្រ ព្រះបិតាឯករាជ្យជាតិ'?",
+                answers: ["ព្រះបាទជ័យវរ្ម័នទី៧", "ព្រះបាទនរោត្តម សីហមុនី", "ព្រះបាទអង្គឌួង", "ព្រះបាទនរោត្តម សីហនុ"],
+                correctAnswer: "ព្រះបាទនរោត្តម សីហនុ"
+            },
+            {
+                question: "តើប្រាសាទមួយណាដែលល្បីល្បាញដោយសារមានចម្លាក់មុខថ្មយក្សធំៗនៅលើកំពូលប្រាសាទ?",
+                answers: ["ប្រាសាទបាយ័ន", "ប្រាសាទបន្ទាយស្រី", "ប្រាសាទកោះកេរ", "ប្រាសាទអង្គរវត្ត"],
+                correctAnswer: "ប្រាសាទបាយ័ន"
+            }
+        ];
+
+        // --- ២. អថេរសម្រាប់ដំណើរការហ្គេម ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // --- ៣. ចាប់យក Elements ពី HTML ---
+        const questionElement = document.getElementById("question-text");
+        const answerButtonsElement = document.getElementById("answer-buttons");
+        const nextButton = document.getElementById("next-btn");
+        const scoreElement = document.getElementById("score");
+
+        // បម្លែងលេខអង់គ្លេស ទៅជាលេខខ្មែរសម្រាប់បង្ហាញពិន្ទុ
+        function toKhmerNumeral(num) {
+            const khmerNumbers = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+            return num.toString().split('').map(digit => khmerNumbers[digit]).join('');
+        }
+
+        // --- ៤. អនុគមន៍ (Functions) គោល ---
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreElement.innerText = toKhmerNumeral(score);
+            nextButton.innerHTML = "សំណួរបន្ទាប់ ➔";
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answerButtonsElement.innerHTML = "";
+            nextButton.style.display = "none";
+
+            let currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.question;
+
+            currentQuestion.answers.forEach(function(answer) {
+                let button = document.createElement("button");
+                button.innerText = answer;
+                button.classList.add("btn");
+                
+                button.onclick = function() {
+                    selectAnswer(button, currentQuestion.correctAnswer);
+                };
+                
+                answerButtonsElement.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedButton, correctAnswer) {
+            let isCorrect = (selectedButton.innerText === correctAnswer);
+
+            if (isCorrect) {
+                selectedButton.classList.add("correct");
+                score += 10;
+                scoreElement.innerText = toKhmerNumeral(score);
+            } else {
+                selectedButton.classList.add("wrong");
+            }
+
+            let allButtons = answerButtonsElement.querySelectorAll(".btn");
+            allButtons.forEach(function(btn) {
+                btn.disabled = true;
+                if (btn.innerText === correctAnswer) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            nextButton.style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                let totalScore = questions.length * 10;
+                questionElement.innerText = "ការលេងបានបញ្ចប់! ពិន្ទុសរុបរបស់អ្នកគឺ " + toKhmerNumeral(score) + " លើ " + toKhmerNumeral(totalScore) + "។";
+                answerButtonsElement.innerHTML = ""; 
+                
+                nextButton.innerHTML = "លេងម្តងទៀត ↻";
+                nextButton.onclick = startGame; 
+            }
+        }
+
+        // --- ៥. ចាប់ផ្តើមហ្គេម ---
+        startGame();
+    </script>
+</body>
+</html> 
